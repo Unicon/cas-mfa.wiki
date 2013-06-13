@@ -1,4 +1,4 @@
 Welcome to the cas-mfa wiki!
 
-* [Project Scope](cas-mfa-project-scope)
-* [Modified-CAS-protocol](Modified-CAS-protocol)
+* [Project Scope](wiki/cas-mfa-project-scope)
+* [Modified-CAS-protocol](wiki/Modified-CAS-protocol)
