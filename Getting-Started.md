@@ -1,5 +1,3 @@
-#Getting Started
-
 ## Get the Source Code
 
 Since the project code is hosted on Github and managed by the [Git source control system](http://git-scm.com/downloads), you have the following options to download the codebase:
