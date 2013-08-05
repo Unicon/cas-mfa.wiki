@@ -133,3 +133,13 @@ CAS-using services validate tickets by making `https://` requests specified in t
 ```
 
 (Shown here is the optional CAS server enhancement to include user attributes in the `/serviceValidate` and `/proxyValidate` validation responses.)
+
+## Multiple extraordinary authentication methods
+
+In the case where the CAS server associates more than one extraordinary authentication method with a user's single sign-on session, all of the fulfilled authentication methods, in no paricular order, are included in the `<cas:authn_method>` element, whitespace-delimited.  As in
+
+    <cas:authn_method> strong_two_factor retina_scan fingerprint rfid_card </cas:authn_method>
+
+leading and trailing whitespace optionally appears in response.
+
+However, no support is provided for an application specifying more than one required authentication method as the `authn_method` request parameter to `/login` *or to any validate call*.  If your application needs to enforce requiring multiple authentication methods, it will need to parse the validation response and enforce that locally (and providing a good user experience for fulfilling those multiple required extraordinary methods will take a little doing).  Baby steps.
