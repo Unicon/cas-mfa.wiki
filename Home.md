@@ -1,5 +1,5 @@
 * [About](wiki/About)
-* [Architecture Overview](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-web/docs/architecture.md)
+* [Architecture Overview](wiki/Architecture-Overview)
 * [Project Overview](wiki/Project-Overview)
 * [Getting Started](wiki/Getting-Started)
 * [Project Scope](wiki/cas-mfa-project-scope)
