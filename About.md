@@ -9,6 +9,13 @@ Unicon is undertaking this project under contract for Evergreen State College as
 
 The intention is to develop a solution that can be adopted by current CAS adopters.
 
+# Project Scope
+* Extensions to CAS implementing CAS sever support for understanding how the user authenticated, tracking this in the single sign-on session, communicating it to relying parties, and honoring relying party constraints.  A relatively simple but extensible implementation of this.
+* Support various way of specifying the required authentication method, via relying-party
+parameter opt-in, via relying-party configuration inside the CAS configuration and via
+particular principal attributes.
+* A baseline integration with DuoSecurity's 2FA mechanism.
+
 # Will this code merge into the Apereo CAS server product itself?
 
 That's a possibility. Certainly we want to tee up the licensing alignment, the code quality, etc., so that that's a potential path forward.
