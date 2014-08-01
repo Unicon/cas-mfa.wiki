@@ -1,20 +1,12 @@
 # Overview
 
-## Vaporware
-
-This wiki page documents intended protocol.  The software implementing these features does not yet fully exist.
-
-We might well learn something from building that software, and that might lead to changes to this protocol.
-
-This is "protocol" in the sense that this CAS extension software has to do something and we need a specification for that; this is not a formally accepted enhancement to the standard CAS protocol.  yet?
-
-## On LOA
-
-The protocol enhancement was previously envisioned as an `loa` parameter.  We'd like to back away from that as a bridge too far.  The present enhancement project isn't about formal assurance profiles in the NIST sense -- it's about authentication method.
 
 ## On authentication method
 
 The `authn_method` parameter and element values defined here is an arbitrary String that has meaning only through out-of-band agreement between CAS server and CAS client libraries. In a particular CAS implementation, an `authn_method` of `strong_two_factor` might be supported and lead to a CAS login behavior of requiring login via a traditional username and password and via a one-time password token generated from a smart phone app, e.g.
+
+Moreover, bear in mind that authentication methods can be specified via a variety of ways. In addition to the parameter opt-in approach, the software will also need support methods per relying party and per user via a particular attribute. These additional methods will not be discussed here nonetheless, as this document only
+attempts to outline changes that impact the default CAS protocol. The [software architecture document]((https://github.com/Unicon/cas-mfa/wiki/Architecture-Overview)) will thoroughly go through different methods of specifying authentication methods.
 
 # Requesting a particular Authentication Method on user login
 
@@ -142,4 +134,7 @@ In the case where the CAS server associates more than one extraordinary authenti
 
 leading and trailing whitespace optionally appears in response.
 
-However, no support is provided for an application specifying more than one required authentication method as the `authn_method` request parameter to `/login` *or to any validate call*.  If your application needs to enforce requiring multiple authentication methods, it will need to parse the validation response and enforce that locally (and providing a good user experience for fulfilling those multiple required extraordinary methods will take a little doing).  Baby steps.
+However, no support is provided for an application specifying more than one required authentication method as the `authn_method` request parameter to `/login` *or to any validate call*.  If your application needs to enforce requiring multiple authentication methods, it will need to parse the validation response and enforce that locally (and providing a good user experience for fulfilling those multiple required extraordinary methods will take a little doing). 
+
+## On Ranking Authentication Methods
+As was briefly pointed out above, authentication methods can be specified via multiple sources. Methods provided by each source may overlap as there may be mutliple authentication methods specified at the same time during an authentication request. As such, a ranking algorrithm is required to determine the approriate method that will "win" the selection strategy. The details of the ranking engine will be discussed in the [project architecture overview](https://github.com/Unicon/cas-mfa/wiki/Architecture-Overview)
