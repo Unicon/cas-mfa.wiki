@@ -2,7 +2,7 @@
 
 These are the minimal instructions for building, deploying, and exercising the example customized CAS server in this project.
 
-These are not the instructions for incorporating the solution into your local Maven overlay, but this walkthrough is a good first step before you try to do that.
+These are not the instructions for incorporating the solution into your local Maven overlay, but this walk-through is a good first step before you try to do that.
 
 ## Get the Source Code
 
@@ -22,27 +22,28 @@ In order to build a deployable `.war` file, you'll need Apache Maven.  Maven in 
 
 * [Apache Maven](http://maven.apache.org): Maven is responsible for managing the project's build and dependency resolution. The build requires that you have, at minimum, installed the version `3.0.0`. You will also need to create the environment variable `MAVEN_HOME` that points to the directory of your Maven installation. You should also add the `$MAVEN_HOME/bin` directory to your `$PATH` environment variable so that you can easily run the `mvn` from the command prompt. The Maven is build is managed by a parent `pom.xml` file at the root of the project directory which orchestrates the entire build by having to invoke other child `pom.xml` files that each sub module presents locally.
 
-  Test the installation by running `mvn --version` from the command prompt.
+Test the installation by running `mvn --version` from the command prompt.
 
-    $ mvn --version
-    Apache Maven 3.0.3 (r1075438; 2011-02-28 12:31:09-0500)
-    Maven home: /usr/share/maven
-    Java version: 1.6.0_45, vendor: Apple Inc.
-    Java home: /System/Library/Java/JavaVirtualMachines/1.6.0.jdk/Contents/Home
-    Default locale: en_US, platform encoding: MacRoman
-    OS name: "mac os x", version: "10.8.3", arch: "x86_64", family: "mac"
-    $
-
+```bash
+$ mvn --version
+Apache Maven 3.0.3 (r1075438; 2011-02-28 12:31:09-0500)
+Maven home: /usr/share/maven
+Java version: 1.6.0_45, vendor: Apple Inc.
+Java home: /System/Library/Java/JavaVirtualMachines/1.6.0.jdk/Contents/Home
+Default locale: en_US, platform encoding: MacRoman
+OS name: "mac os x", version: "10.8.3", arch: "x86_64", family: "mac"
+```
 
 * [Java](http://java.com): At minimum, you should have `1.6` installed. Configure the `$JAVA_HOME` environment variable to point to your JDK and/or JRE installation, and add `$JAVA_HOME/bin` to your $PATH variable.
 
-  Test the installation by running `java --version` from the command prompt.
+Test the installation by running `java --version` from the command prompt.
 
-    $ java -version
-    java version "1.6.0_45"
-    Java(TM) SE Runtime Environment (build 1.6.0_45-b06-451-11M4406)
-    Java HotSpot(TM) 64-Bit Server VM (build 20.45-b01-451, mixed mode)
-    $
+```bash
+$ java -version
+java version "1.6.0_45"
+Java(TM) SE Runtime Environment (build 1.6.0_45-b06-451-11M4406)
+Java HotSpot(TM) 64-Bit Server VM (build 20.45-b01-451, mixed mode)
+```
 
 
 #### Ant is optional
@@ -67,7 +68,7 @@ This project is currently structured as three sub-projects:
 
 ## Build
 
-This project is currently configured to integrate with (build atop) CAS server `v3.5.2`.
+This project is currently configured to integrate with (build atop) CAS server `v3.5.2.1`.
 
 ### Configuration before build
 
@@ -77,7 +78,9 @@ If you'd like to use a path other than `/etc/cas/cas.properties`, you'll need to
 
 For example, in Andrew's environment `propertyFileConfigurer.xml` is customized to
 
-    <context:property-placeholder location="file:/Users/apetro/Documents/cas_config/cas_mfa/cas.properties"/>
+```zml
+<context:property-placeholder location="file:/Users/apetro/Documents/cas_config/cas_mfa/cas.properties"/>
+```
 
 ### Maven Build
 
@@ -88,14 +91,14 @@ From the command line at the project root directory, run `mvn clean package`. Th
 
 Above, you may have customized `propertyFileConfigurer.xml` to find the `cas.properties` file at a location other than `/etc/cas/cas.properties` or you may have kept the default.  Wherever CAS is configured to find `cas.properties`, you'll need a `cas.properties` file to be there.  You can base your `cas.properties` on `cas-mfa/webapp-overlay-example/etc/cas.properties`.
 
-
-
 Particularly important are the properties providing paths to `log4j.xml`, `servicesRegistry.conf`, and `person-attributes.conf`.
 
-    log4j.config.location=/etc/cas/log4j.xml
-    
-    services.registry.config.location=file:/etc/cas/servicesRegistry.conf
-    person.attributes.config.location=file:/etc/cas/person-attributes.conf
+```properties
+log4j.config.location=/etc/cas/log4j.xml
+
+services.registry.config.location=file:/etc/cas/servicesRegistry.conf
+person.attributes.config.location=file:/etc/cas/person-attributes.conf
+```
 
 These paths default to `/etc/cas/` but are customizable in `cas.properties`.  You can find suitable samples for each of these files in `cas-mfa/webapp-overlay-example/etc/`
 
@@ -111,7 +114,6 @@ With `propertyFileConfigurer.xml` optionally customized to specify `cas.properti
 * Ensure that Tomcat stopped completely before starting it anew
 * Always ensure that all previously deployed instances of the WAR file and exploded directories are deleted before a new deployment.
 * Consider deleting previously generated log files to start afresh after every deployment. This will focus the logs on only the record of the latest deployment's behavior.
-
 
 
 ## Exercising the deployed CAS server
