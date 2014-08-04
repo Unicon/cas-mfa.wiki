@@ -393,5 +393,6 @@ The task of consuming and calculating the rank is contracted out to an instance 
 The strategy instance is thus configured in the `cas-servlet.xml` file and consumed by the rest of the application context where needed:
 
 ```xml
-<bean id="authenticationMethodRankingStrategy" class="net.unicon.cas.mfa.authentication.OrderedMfaMethodRankingStrategy"/>
+<bean id="authenticationMethodRankingStrategy" class="net.unicon.cas.mfa.authentication.OrderedMfaMethodRankingStrategy"
+          c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"/>
 ``` 
