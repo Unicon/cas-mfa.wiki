@@ -371,4 +371,27 @@ Of course, particular adopters are free to adjust the main web flow further to i
 
 ## Ranking of authentication methods
 
-TODO
+## How do I rank authentication methods?
+
+There may be situations where multiple authentication methods are specified during the login/authentication experience from a variety of sources. The CAS MFA software will need to devise a strategy so that these methods can be compared and one out of many selected. Likewise, during the validation phase CAS will also need to compare the rank of the authentication method that is possessed against the one that is recognized and requested by the relying party. 
+
+Since authentiation methods are arbitrary tokens, their ranking likewise is of the same nature. Every authentication method that CAS should recognize must be accompanied with a given value to designate its place among others. In the `argumentExtractorsConfiguration.xml` file, methods and their ranks will be specified:
+
+```xml
+<util:map id="supportedAuthenticationMethodsConfig">
+        <entry key="strong_two_factor" value="1"/>
+        <entry key="sample_two_factor" value="2"/>
+</util:map>
+```
+
+Ranks are simply designed to be numeric values in ascending order of precedence. In the above example. `strong_two_factor` ranks higher than `sample_two_factor`. Again, note that the source provider of the authentication method is ignored here and regardless of where the method value comes from, its rank and recognition must be taught to CAS. 
+
+## How does CAS recognize the rankings?
+
+The task of consuming and calculating the rank is contracted out to an instance of `RequestedAuthenticationMethodRankingStrategy`. By default, this task is carried out by the implementation of this interface that is `OrderedMfaMethodRankingStrategy`. As it name suggests, this component will attempt to compute the highest ranking authentication method in ascending order, given a collection of MFA requests. 
+
+The strategy instance is thus configured in the `cas-servlet.xml` file and consumed by the rest of the application context where needed:
+
+```xml
+<bean id="authenticationMethodRankingStrategy" class="net.unicon.cas.mfa.authentication.OrderedMfaMethodRankingStrategy"/>
+``` 
