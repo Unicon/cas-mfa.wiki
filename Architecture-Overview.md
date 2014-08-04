@@ -1,17 +1,8 @@
-WORK IN PROGRESS.  NOT YET COMPLETE.
-
 # Target audience
-
-The target audience for this page is CAS community members seeking to understand the architecture and makeup of this CAS server extension.
-
-This is not the guide for locally implementing.
-
+The target audience for this page is CAS community members seeking to understand the architecture and makeup of this CAS server extension. This is not the guide for locally implementing cas-mfa.
 
 # Scope
-
 This document narrates the architecture of the customizations in this project.
-
-This document lives in `cas-mfa-web` because its scope is the customizations the web components depend upon and the web components themselves.
 
 # The Big Picture
 
@@ -19,9 +10,15 @@ Whereas this project is about enabling multifactor authentication, the architect
 
 CAS-using applications supply an authentication method hint on their redirect to CAS login as an `authn_method` request parameter, akin to the `renew` and `gateway` parameters traditionally available in CAS.
 
-CAS remenbers how the user authenticated.
+CAS-using applications can also rely on their configuration inside the CAS server so that upon authentication requests submitted, CAS can determine the appropriate authentication method via the application setting in its Service Registry. 
+
+Authentication methods may also be specified on a per-user basis, to be determined by a principal attribute after a successful authentication attempt.
+
+CAS remembers how the user authenticated.
 
 CAS includes the authentication mechanism in a customized ticket validation response and enforces a parameter-specified authentication method on ticket validation.
+
+CAS also includes a baseline ranking algorithm to determine what suitable authentication method should triumph over the others, should many be provided at the same time by multiple sources. 
 
 # A components analysis
 
@@ -30,6 +27,7 @@ One way to understand this project is to review the components and how they inte
 
 ## Detecting CAS-using services requiring alternative authentication mechanisms
 
+### Opt-In Authentication Methods via Request Parameter
 CAS-using services indicate to CAS that they require an alternative login flow via an additional `authn_method` request parameter on login.
 
 In CAS server architecture terms, the parameter on login is an "argument" to CAS that needs to be "extracted" from the request.  The CAS server normally uses a `CasArgumentExtractor` to extract arguments afforded by the traditional CAS protocol.  This project adds a `MultiFactorAuthenticationArgumentExtractor` (declared in  `argumentExtractorsConfiguration.xml` ) to extract the optional directed authentication method parameter and constrain it to the set of known supported authentication method names.
@@ -38,18 +36,71 @@ The fundamental purpose of argument extractors are to generate Service objects r
 
 This is configured in `/WEB-INF/spring-configuration/argumentExtractorsConfiguration.xml`:
 
-    <bean id="mfaArgumentExtractor"
-      class="net.unicon.cas.mfa.web.support.MultiFactorAuthenticationArgumentExtractor"
-      parent="baseArgumentExtractor"
-      c:authnMethods-ref="listOfAuthenticationMethods">
-    </bean>
+```xml
+<bean id="mfaArgumentExtractor" abstract="true"
+      class="net.unicon.cas.mfa.web.support.AbstractMultiFactorAuthenticationArgumentExtractor"
+      c:supportedProtocols-ref="supportedProtocolsForMultifactorAuthentication"
+      c:mfaWebApplicationServiceFactory-ref="mfaServiceFactory"
+      c:authenticationMethodVerifier-ref="authenticationMethodVerifier" />
+...
 
-    <util:list id="listOfAuthenticationMethods">
-      <value>strong_two_factor</value>
-      <value>sample_two_factor</value>
-    </util:list>
+<bean id="mfaRequestsCollectingArgumentExtractor"
+      class="net.unicon.cas.mfa.web.support.MultiFactorAuthenticationRequestsCollectingArgumentExtractor"
+      c:mfaArgumentExstractors-ref="mfaArgumentExtractors"
+      c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"/>
+
+...
+
+<util:map id="supportedAuthenticationMethodsConfig">
+    <entry key="strong_two_factor" value="1"/>
+    <entry key="sample_two_factor" value="2"/>
+</util:map>
+```
 
 Note that recognized authentication methods are explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime.
+
+### Authentication Methods via Service Registry
+CAS-using services can also rely on their configuration inside the CAS server's Service Registry. Each service definition can be decorated with additional settings to indicate the authentication method required for this relying party.
+
+The task is carried out by `RegisteredServiceAttributeMultiFactorAuthenticationArgumentExtractor` inside the same `argumentExtractorsConfiguration` file.
+
+```xml
+<bean id="registeredServiceAttributeMfaArgumentExtractor" parent="mfaArgumentExtractor"          
+      class="net.unicon.cas.mfa.web.support.RegisteredServiceAttributeMultiFactorAuthenticationArgumentExtractor"
+      c:servicesManager-ref="servicesManager" />
+```
+
+Services that wish to declare their authentication method, must do so inside the service registry configuration. This project relies extensively on the [JSON Service Registry](https://github.com/Unicon/cas-addons/wiki/Configuring-JSON-Service-Registry) to allow each definition to specify the needed level. 
+
+```json
+{
+    "services":[
+        {
+            "id":1,
+            "serviceId":"^(https?|imaps?)://.*",
+            "name":"HTTP/HTTPS service",
+            "description":"Test HTTP/HTTPS services",
+            "extraAttributes": {
+                "authn_method": "strong_two_factor"
+            }
+        }		
+    ]
+}
+```
+Note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime. Also note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime.
+
+### Authentication Methods via Principal Attributes
+CAS may aso initiate the sequence for a desired authentication method based on a configured pricipal attribute. Upon successful authentication, the principal attributes that are constructed by CAS will be queried for the given attribute. Its value will route the login flow to execute the appropriate authentication level.
+
+```xml
+<bean id="principalAttributeMfaRequestResolver"              
+     class="net.unicon.cas.mfa.authentication.principal.PrincipalAttributeMultiFactorAuthenticationRequestResolver"
+     c:mfaMethodAttributeName="${mfa.method.userAttribute:authn_method}"
+     c:mfaServiceFactory-ref="mfaServiceFactory"
+     c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"/>
+```
+
+Note that the attribute name is configurable via the property `mfa.method.userAttribute`.
 
 ## Honoring alternative authentication requirements in the login experience
 
@@ -57,40 +108,53 @@ Note that recognized authentication methods are explicitly declared; CAS will pr
 
 The `login-webflow.xml` is customized to start with a new inserted action state, namely,
 
-    <action-state id="mfaTicketGrantingTicketExistsCheck">
-        <evaluate expression="validateInitialMfaRequestAction" />
-        <transition on="mfa_strong_two_factor" to="mfa_strong_two_factor" />
-        <transition on="mfa_sample_two_factor" to="mfa_sample_two_factor" />
-        <transition on="requireTgt" to="ticketGrantingTicketExistsCheck" />
-    </action-state>
+```xml
+<action-state id="mfaTicketGrantingTicketExistsCheck">
+    <evaluate expression="validateInitialMfaRequestAction" />
+    <transition on="mfa_strong_two_factor" to="mfa_strong_two_factor" />
+    <transition on="mfa_sample_two_factor" to="mfa_sample_two_factor" />
+    <transition on="requireTgt" to="ticketGrantingTicketExistsCheck" />
+</action-state>
+```
 
 The `validateInitialMfaRequestAction` is defined in `mfa-servlet.xml` as
 
+```xml
     <bean id="validateInitialMfaRequestAction"
         class="net.unicon.cas.mfa.web.flow.ValidateInitialMultiFactorAuthenticationRequestAction"
         c:authSupport-ref="authenticationSupport" />
+```
 
-
-This custom action considers the authentication method required by the CAS-using service the user is attempting to log in to, if any, and compares this to the recorded method of how the user authenticated previously in the active single sign-on session, if any, and makes a decision about whether the login flow should proceeed as per normal (the `requireTgt` event) or whether the flow should branch to enforce an as-yet unfulfilled authentication method requirement expressed by the CAS-using service.  The specific as-yet-unfulfilled authentication method is represented by a transition event with a name conveying the identifier for the required authentication method.  The branching event name is computed from the prefix `mfa_` plus the valid value of the `authn_method` request parameter to `/cas/login`.
+This custom action considers the authentication method required by the CAS-using service the user is attempting to log in to, if any, and compares this to the recorded method of how the user authenticated previously in the active single sign-on session, if any, and makes a decision about whether the login flow should proceed as per normal (the `requireTgt` event) or whether the flow should branch to enforce an as-yet unfulfilled authentication method requirement expressed by the CAS-using service.  The specific as-yet-unfulfilled authentication method is represented by a transition event with a name conveying the identifier for the required authentication method.  The branching event name is computed from the prefix `mfa_` plus the valid value of the `authn_method` request parameter to `/cas/login`.
 
 This Action branches to `mfa_strong_two_factor` only if the user has an existing single sign-on session that does not yet meet an authentication method requirement specifying `strong_two_factor`.  If the requirements are already met *or if the user hasn't logged in at all* the Action signals to proceed the flow.  This is so that the user will first complete the normal user and password login process before (later, through another flow action) branching to then experience and fulfill the additional authentication factor requirement.
 
 Likewise, this Action branches to `mfa_sample_two_factor` only if the user has an existing single sign-on session that does not yet meet an authentication method requirement specifying `sample_two_factor`.  If the requirements are already met *or if the user hasn't logged in at all* the Action signals to proceed the flow.
 
+Note that the action will attempt to decide the winning authentication method; one that is held and one that is requested. The decision takes into account the ranking of each authentication method as well. Details on the ranking logic and strategy will follow in subsequent sections. 
+
 ### multiFactorAuthentication login flow state
 
 In the `mfa_strong_two_factor` case, the flow proceeds to the `mfa_strong_two_factor` state.  This is a Spring Web Flow subflow-state:
 
-    <subflow-state id="mfa_strong_two_factor" subflow="mfa_strong_two_factor">
+```xml
+    <subflow-state id="mfa_parent_abstract_subflow" subflow="mfaParentAbstractWebflow">
         <on-entry>
             <evaluate expression="generateMfaCredentialsAction.createCredentials(flowRequestContext, credentials, credentials.username)"/>
         </on-entry>
-
+        
         <input name="mfaCredentials" value="flowScope.mfaCredentials" required="true"
                type="net.unicon.cas.mfa.authentication.principal.MultiFactorCredentials" />
+        <input name="mfaService" value="flowScope.service" required="true"
+               type="net.unicon.cas.mfa.web.support.MultiFactorAuthenticationSupportingWebApplicationService" />
+                       
         <transition on="mfaSuccess" to="sendTicketGrantingTicket" />
-        <transition on="mfaError" to="generateLoginTicket" />
+        <transition on="unknownPrincipalError" to="viewUnknownPrincipalErrorView" />
+        <transition on="mfaUnrecognizedAuthnMethodError" to="viewMfaUnrecognizedAuthnMethodErrorView"/>
     </subflow-state>
+    
+    <subflow-state id="mfa_strong_two_factor" subflow="mfa_strong_two_factor" parent="#mfa_parent_abstract_subflow" />
+```
 
 On entering the state, the flow invokes `generateMfaCredentialsAction.createCredentials()`.
 
@@ -178,20 +242,21 @@ This is implemented as metadata on the Authentication.
 
 The Terminating... Action chains the new Multifactor authentication onto the prior Authentication and packages this into a new Ticket Granting Ticket.
 
-    private Event createTicketGrantingTicket(final Authentication authentication, final RequestContext context,
-            final Credentials credentials, final MessageContext messageContext, final String id) {
-        ...
-            final MultiFactorCredentials mfa = MultiFactorRequestContextUtils.getMfaCredentials(context);
+```java
+private Event createTicketGrantingTicket(final Authentication authentication, final RequestContext context,
+        final Credentials credentials, final MessageContext messageContext, final String id) {
+    ...
+        final MultiFactorCredentials mfa = MultiFactorRequestContextUtils.getMfaCredentials(context);
 
-            mfa.getChainedAuthentications().add(authentication);
-            mfa.getChainedCredentials().put(id, credentials);
+        mfa.getChainedAuthentications().add(authentication);
+        mfa.getChainedCredentials().put(id, credentials);
 
-            MultiFactorRequestContextUtils.setMfaCredentials(context, mfa);
-            WebUtils.putTicketGrantingTicketInRequestScope(context, this.cas.createTicketGrantingTicket(mfa));
-            return getSuccessEvent();
-        ...
-    }
-
+        MultiFactorRequestContextUtils.setMfaCredentials(context, mfa);
+        WebUtils.putTicketGrantingTicketInRequestScope(context, this.cas.createTicketGrantingTicket(mfa));
+        return getSuccessEvent();
+    ...
+}
+```
 
 
 ## Including Authentication Method in the Validation Response and Enforcing
@@ -204,25 +269,28 @@ CAS-using applications can also communicate their authentication method requirem
 
 The `casServiceValidate.jsp` is customized to include
 
-        <c:if test="${not empty authn_method}">
-          <cas:authn_method>${authn_method}</cas:authn_method>
-        </c:if>
-      </c:if>
-    </cas:authenticationSuccess>
+```xml
+    <c:if test="${not empty authn_method}">
+      <cas:authn_method>${authn_method}</cas:authn_method>
+    </c:if>
+  </c:if>
+</cas:authenticationSuccess>
+```
 
 A customized `MultiFactorServiceValidateController` places the `authn_method` attribute into the model available to the JSP for rendering:
 
+```java
     ...
-    final int index = assertion.getChainedAuthentications().size() - 1;
-    final Authentication authToUse = assertion.getChainedAuthentications().get(index);
+final int index = assertion.getChainedAuthentications().size() - 1;
+final Authentication authToUse = assertion.getChainedAuthentications().get(index);
 
-    final String authnMethodUsed = (String) authToUse.getAttributes()
-      .get(MultiFactorAuthenticationSupportingWebApplicationService.CONST_PARAM_AUTHN_METHOD);
-    if (authnMethodUsed != null) {
-      success.addObject(MODEL_AUTHN_METHOD, authnMethodUsed);
-    }
+final String authnMethodUsed = (String) authToUse.getAttributes()
+  .get(MultiFactorAuthenticationSupportingWebApplicationService.CONST_PARAM_AUTHN_METHOD);
+if (authnMethodUsed != null) {
+  success.addObject(MODEL_AUTHN_METHOD, authnMethodUsed);
+}
     ...
-
+```
 
 
 ### Enforcing a CAS-using-service-indicated required authentication method
@@ -242,52 +310,46 @@ The Specifiation implementation is a little goofy in using runtime exceptions to
 
 These customizations do not modify proxy ticket validation.
 
-TODO: modify proxy ticket validation
-
-
-
 # Functional analysis
 
 Another way to think through this code is to consider the use cases and how they are implemented.
 
 ## Service specifies no particular authentication method
 
-When a service specifies no particular authentication method on /cas/login, the CAS server behaves exactly as per normal, as if it weren't customized.
+When a service or principal attribute specifies no particular authentication method, the CAS server behaves exactly as per normal, as if it weren't customized.
 
 The `mfaTicketGrantingTicketExistsCheck` continues the flow as per normal when there's no particular authentication method requirement specified, regardless of whether there's an existing ticket granting ticket or not.
 
 If the normal flow involves prompting for the normal username and password, the Action handling that form submission
 returns the normal `success` transition continuing the flow per normal.
 
-The only thing different between customized CAS and un-customized CAS in this case is that on `/cas/serviceValidate`, if the service doesn't specify a required `authn_method`, CAS will require no particular such method, but it will communicate the method fulfilled in the ticket validation response.
-
+The only thing different between customized CAS and uncustomized CAS in this case is that on `/cas/serviceValidate`, if the service doesn't specify a required `authn_method`, CAS will require no particular such method, but it will communicate the method fulfilled in the ticket validation response.
 
 ## Service specifies an authentication method; new session
 
-When an `authn_method` parameter on `/cas/login` advises a required authentication method and the user does not yet have a valid single sign-on session, customized CAS proceeds the login flow per normal in the `mfaTicketGrantingTicketExistsCheck` but branches the flow to provide the additional authentication method prompt in the customized handling of the normal username and password form submission.
+When an `authn_method` advises a required authentication method and the user does not yet have a valid single sign-on session, customized CAS proceeds the login flow per normal in the `mfaTicketGrantingTicketExistsCheck` but branches the flow to provide the additional authentication method prompt in the customized handling of the normal username and password form submission.
 
-The result of this flow is to require both authentication factors: the traditional username and password, and the additional factor reqiuired in the sub-flow.
-
+The result of this flow is to require both authentication factors: the traditional username and password, and the additional factor required in the sub-flow.
 
 ## Service specifies an authentication method; existing sufficient session
 
-When an `authn_method` parameter on `/cas/login` advises a required authentication method and the user already has a valid single sign-on session fulfilling that authentication method requirement, customized CAS proceeds the login flow per normal in the `mfaTicketGrantingTicketExistsCheck` which leads to exercising the existing valid ticket granting ticket to issue a service ticket as per normal without user interaction.
+When an `authn_method` regardless of source advises a required authentication method and the user already has a valid single sign-on session fulfilling that authentication method requirement, customized CAS proceeds the login flow per normal in the `mfaTicketGrantingTicketExistsCheck` which leads to exercising the existing valid ticket granting ticket to issue a service ticket as per normal without user interaction.
 
 
 ## Service specifies an authentication method; existing insufficient session
 
 When an `authn_method` parameter on `/cas/login` advises a required authentication method and the user already has a valid single sign-on session that does not fulfill this particular authentication method requirement, customized CAS branches the login flow in the `mfaTicketGrantingTicketExistsCheck` to provide the additional authentication method prompt.
 
-The result of this flow is to consider the prior completion of the normal username and password prompt sufficient but to require require augmentation by providing the additional factor reqiuired in the sub-flow.
+The result of this flow is to consider the prior completion of the normal username and password prompt sufficient but to require require augmentation by providing the additional factor required in the sub-flow.
 
 ## Validation doesn't match login
 
-The `authn_method` parameter on login is merely advisory, a hint to allow CAS to provide an appropriate login experience.  Enforcement of the authentication method requirement happens entirely on the `/cas/serviceValidate` ticket validation, optionally enforced in a coarse-grained way at the CAS server by CAS's requiring fulfillment of an `authn_method` expressed via request parameter, and in any case including the authentication method in the ticket validation response.
+The `authn_method` is merely advisory, a hint to allow CAS to provide an appropriate login experience.  Enforcement of the authentication method requirement happens entirely on the `/cas/serviceValidate` ticket validation, optionally enforced in a coarse-grained way at the CAS server by CAS's requiring fulfillment of an `authn_method`, and in any case including the authentication method in the ticket validation response.
 
 
 # Guidance for extension
 
-This architecture is intended for extensibility in at least a couple of directions: adopters and others who work from this code should be able to add additinoal authentication methods and should be able to change the strategy for how CAS understands what authentication method is required for which services.
+This architecture is intended for extensibility in at least a couple of directions: adopters and others who work from this code should be able to add additional authentication methods and should be able to change the strategy for how CAS understands what authentication method is required for which services.
 
 ## Adding an additional authentication method
 
@@ -307,8 +369,6 @@ In practice this means that authentication methods that amount to *additional* b
 
 Of course, particular adopters are free to adjust the main web flow further to introduce other behavior at that layer, thereby enabling authentication method behaviors not supported by the "additional behavior modeled in the sub-flow" architecture.
 
-## Authentication methods are unordered identifiers
+## Ranking of authentication methods
 
-There is no ordering, hierarchy, dependency, or other relationship among custom authn_methods.  While conceptually "really_strong_two_factor" might fulfill "strong_two_factor", the architecture has no direct way of modeling and reflecting that conceptual relationship, though interestingly a "strong_two_factor" sub-flow could in its implementation consider evidence of a prior "really_strong_two_factor" authentication and return control to the main flow without requiring user interaction.
-
-The short version of this is that interesting relationships among authentication methods are feasible to implement, but are not modeled in metadata or handled by the infrastructure.
+TODO
