@@ -1,4 +1,4 @@
-# CAS Overlay Integration Strategy
+
 The purpose of this document is to describe the needed steps required for one to integrate CAS-MFA into an existing CAS Maven overlay.
 
 ## JSON Service Registry
