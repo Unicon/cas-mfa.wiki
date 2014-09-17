@@ -1,4 +1,4 @@
-The purpose of this document is to describe the needed steps required for one to integrate CAS-MFA into an existing CAS Maven overlay.
+The purpose of this document is to describe the needed steps required for one to integrate CAS-MFA into an existing CAS Maven overlay. Note that this document and the codebase presented in this repository is _**only compatible with CAS 3.5.x**_
 
 ## JSON Service Registry
 Configure your CAS Overlay to use the [JSON Service Registry](https://github.com/Unicon/cas-addons/wiki/Configuring-JSON-Service-Registry).
@@ -234,6 +234,8 @@ Modify your `webapp/WEB-INF/Spring-configuration/argumentExtractorsConfiguration
     <util:map id="supportedAuthenticationMethodsConfig" />
 ```
 
+Note that your CAS overlay may not have this file in place. If so, you'll need to create one at the given path and copy the above contents in.
+
 ## Configure ID Generators
 In `webapp/WEB-INF/Spring-configuration/uniqueIdGenerators.xml`, configure the following:
 
@@ -256,6 +258,8 @@ In `webapp/WEB-INF/Spring-configuration/uniqueIdGenerators.xml`, configure the f
 			value-ref="serviceTicketUniqueIdGenerator" />
 	</util:map>
 ```
+
+Note that your CAS overlay may not have this file in place. If so, you'll need to obtain the original file from the CAS distribution for the appropriate CAS version, and place the file at the specified path.
 
 ## Configure Main Login Webflow
 In your `login-webflow.xml` file, adjust the following configuration:
