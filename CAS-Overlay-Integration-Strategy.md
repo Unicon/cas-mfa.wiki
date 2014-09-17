@@ -24,7 +24,7 @@ In your `pom.xml` file, include the following blocks:
 
 The `${cas-mfa.version}` can be determined by looking at [the appropriate version released in Maven Central repository](http://mvnrepository.com/artifact/net.unicon/cas-mfa).
 
-**This document strictly applies to 1.0.0-M3.**
+**This document strictly applies to CAS MFA 1.0.0-M3.**
 
 ## Configure MFA Views
 In `webapp/WEB-INF/classes/default_views.properties`, add the following views:
