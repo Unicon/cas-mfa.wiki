@@ -1,4 +1,6 @@
-The purpose of this document is to describe the needed steps required for one to integrate CAS-MFA into an existing CAS Maven overlay. Note that this document and the codebase presented in this repository is _**only compatible with CAS 3.5.x**_ release line.
+The purpose of this document is to describe the needed steps required for one to integrate CAS-MFA into an existing CAS Maven overlay. Note that this document and the codebase presented in this repository is _**only compatible with CAS 3.5.x**_ release line. 
+
+**The instructions in this document strictly apply to CAS MFA v1.0.0-M3.**
 
 ## JSON Service Registry
 Configure your CAS Overlay to use the [JSON Service Registry](https://github.com/Unicon/cas-addons/wiki/Configuring-JSON-Service-Registry).
