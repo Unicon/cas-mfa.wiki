@@ -59,6 +59,8 @@ This is configured in `/WEB-INF/spring-configuration/argumentExtractorsConfigura
 
 Note that recognized authentication methods are explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime.
 
+The project is modularized such that every component in its own module may present/support an authentication method that would be supported by CAS via this configuration. An example of this configuration may be the DUO integration that presents a `duo_two_factor` authentication method.
+
 ### Authentication Methods via Service Registry
 CAS-using services can also rely on their configuration inside the CAS server's Service Registry. Each service definition can be decorated with additional settings to indicate the authentication method required for this relying party.
 
