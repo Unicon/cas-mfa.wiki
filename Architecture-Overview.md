@@ -102,7 +102,7 @@ CAS may aso initiate the sequence for a desired authentication method based on a
      c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"/>
 ```
 
-Note that the attribute name is configurable via the property `mfa.method.userAttribute`.
+Note that the attribute name is configurable via the property `mfa.method.userAttribute`. Note that depending on where principal attributes come from, such as DB or Ldap, you may need to extend your schema to include support for the attribute that conveys the requirement for MFA. 
 
 ## Honoring alternative authentication requirements in the login experience
 
