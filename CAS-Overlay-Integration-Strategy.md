@@ -342,6 +342,18 @@ In your `cas.properties`, configure the following:
 
 ## Duo Security Integration
 
+### Obtain the Duo Dependency
+In your `pom.xml` file, include the following blocks:
+
+```xml
+<dependency>
+    <groupId>net.unicon</groupId>
+    <artifactId>cas-mfa-duo</artifactId>
+    <version>${cas-mfa.version}</version>
+    <scope>runtime</scope>
+</dependency>
+``` 
+
 ### Configure Duo Views
 In `webapp/WEB-INF/classes/default_views.properties`, add the following views:
 
