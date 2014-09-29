@@ -359,13 +359,13 @@ casDuoLoginView.url=/WEB-INF/view/jsp/default/ui/casDuoLoginView.jsp
 ```
 
 ### Add Duo Javascript Files
-In `webapp/js/duo`, add the Duo Javascript files, which [can be obtained from here](https://github.com/Unicon/cas-mfa/tree/master/webapp-overlay-example/src/main/webapp/js/duo).
+In `webapp/js/duo`, add the Duo Javascript files, which [can be obtained from here](https://github.com/Unicon/cas-mfa/tree/v1.0.0-M3/webapp-overlay-example/src/main/webapp/js/duo).
 
 ### Add Duo JSP Files
-In `webapp/WEB-INF/view/jsp/default/ui/`, create the `casDuoLoginView.jsp` which [can be obtained from here](https://github.com/Unicon/cas-mfa/blob/master/webapp-overlay-example/src/main/webapp/WEB-INF/view/jsp/default/ui/casDuoLoginView.jsp).
+In `webapp/WEB-INF/view/jsp/default/ui/`, create the `casDuoLoginView.jsp` which [can be obtained from here](https://github.com/Unicon/cas-mfa/tree/v1.0.0-M3/webapp-overlay-example/src/main/webapp/WEB-INF/view/jsp/default/ui/casDuoLoginView.jsp).
 
 ### Add Duo MFA Subflow
-In `webapp/WEB-INF/subflows`, add the Duo subflow files, hich [can be obtained from here](https://github.com/Unicon/cas-mfa/tree/master/webapp-overlay-example/src/main/webapp/WEB-INF/subflows).
+In `webapp/WEB-INF/subflows`, add the Duo subflow files, hich [can be obtained from here](https://github.com/Unicon/cas-mfa/tree/v1.0.0-M3/webapp-overlay-example/src/main/webapp/WEB-INF/subflows).
  
 ### Wire Duo MFA Subflow
 
