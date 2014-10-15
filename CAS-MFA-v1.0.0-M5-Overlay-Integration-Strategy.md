@@ -1,12 +1,12 @@
 The purpose of this document is to describe the needed steps required for one to integrate cas-mfa into an existing CAS Maven overlay. 
 
-## Requirements 
-
 ### Versions
 * This module is only compatible with `CAS v3.5.2.1`.
 * The instructions here only address `CAS MFA v1.0.0-M5.`
+
+### Requirements
 * This module requires your CAS deployment to use the [JSON Service Registry](https://github.com/Unicon/cas-addons/wiki/Configuring-JSON-Service-Registry).
-* Start from a clean CAS environment. It's important that existing CAS configuration, particularly the existing CAS view/state ids in the login flow retain their same original name.
+* Use the [cas-mfa-overlay](https://github.com/Unicon/cas-mfa/tree/master/cas-mfa-overlay) module as an example CAS overlay to configure yours. 
 
 ## Walkthrough
 
@@ -116,10 +116,13 @@ The following **optional** settings need not exist in your `cas.properties` file
 # Default authentication method to use for relying parties and
 # services, if the service definition is unable to define the attribute
 # (if the default service registry is used for instance),
-# or if one should be forced globally on all
+# or if one authentication method should be forced globally on all.
 #
 mfa.default.authn.method=
 ```
 
+### MFA Messages
+This module uses a set of customized messages that is presented in the MFA UI. These are [kept here](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/src/main/webapp/WEB-INF/classes/messages_en.properties) under the heading ` Multifactor Authentication Messages`. You should add the set to your own language bundle.  
+
 ### Authentication Methods
-Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Removed unneeded authentication methods, and adjust the rank for each.
+Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Removed unneeded authentication methods per your configured dependencies, and adjust the rank for each.
