@@ -6,12 +6,12 @@ The purpose of this document is to describe the needed steps required for one to
 
 ### Requirements
 * This module requires your CAS deployment to use the [JSON Service Registry](https://github.com/Unicon/cas-addons/wiki/Configuring-JSON-Service-Registry).
-* Use the [cas-mfa-overlay](https://github.com/Unicon/cas-mfa/tree/master/cas-mfa-overlay) module as an example CAS overlay to configure yours. 
+* Use the [cas-mfa-overlay](https://github.com/Unicon/cas-mfa/tree/cas-mfa-1.0.0-M5/cas-mfa-overlay) module as an example CAS overlay to configure yours. 
 
 ## Walkthrough
 
 ### Configure Dependencies
-Configure your `pom.xml` in your CAS overlay to match [this pom.xml file](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/pom.xml). Use this file as a baseline example to configure your own, when you add/remove dependencies for various support modules.
+Configure your `pom.xml` in your CAS overlay to match [this pom.xml file](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/pom.xml). Use this file as a baseline example to configure your own, when you add/remove dependencies for various support modules.
 
 Be sure to apply the appropriate version for each of the cas-mfa dependencies. The version can be determined by looking at
 [the appropriate version released in Maven Central repository](http://mvnrepository.com/artifact/net.unicon/cas-mfa).
@@ -122,7 +122,7 @@ mfa.default.authn.method=
 ```
 
 ### MFA Messages
-This module uses a set of customized messages that is presented in the MFA UI. These are [kept here](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/src/main/webapp/WEB-INF/classes/messages_en.properties) under the heading ` Multifactor Authentication Messages`. You should add the set to your own language bundle.  
+This module uses a set of customized messages that is presented in the MFA UI. These are [kept here](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/src/main/webapp/WEB-INF/classes/messages_en.properties) under the heading ` Multifactor Authentication Messages`. You should add the set to your own language bundle.  
 
 ### Authentication Methods
-Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/master/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Removed unneeded authentication methods per your configured dependencies, and adjust the rank for each.
+Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Removed unneeded authentication methods per your configured dependencies, and adjust the rank for each.
