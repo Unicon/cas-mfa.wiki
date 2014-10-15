@@ -125,4 +125,4 @@ mfa.default.authn.method=
 This module uses a set of customized messages that is presented in the MFA UI. These are [kept here](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/src/main/webapp/WEB-INF/classes/messages_en.properties) under the heading ` Multifactor Authentication Messages`. You should add the set to your own language bundle.  
 
 ### Authentication Methods
-Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Removed unneeded authentication methods per your configured dependencies, and adjust the rank for each.
+Copy the [authn-methods.conf](https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M5/cas-mfa-overlay/etc/authn-methods.conf) file over to `/etc/cas` directory. Remove unneeded authentication methods per your configured dependencies, and adjust the rank for each.
