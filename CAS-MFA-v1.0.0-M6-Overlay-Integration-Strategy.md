@@ -52,20 +52,6 @@ Be sure to include the following dependency in your overlay:
 </dependency>
 ```
 
-##### Properties
-Adjust the following settings in your `cas.properties` file:
-
-```properties
-##
-# Duo security 2fa authentication provider
-# https://www.duosecurity.com/docs/duoweb#1.-generate-an-akey
-#
-# duo.api.host=
-# duo.integration.key=
-# duo.secret.key=
-# duo.application.key=
-```
-
 #### `yubikey-two-factor` Authentication Method
 Be sure to include the following dependency in your overlay:
 
@@ -78,48 +64,22 @@ Be sure to include the following dependency in your overlay:
 </dependency>
 ```
 
-##### Properties
-Adjust the following settings in your `cas.properties` file:
+#### `radius-two-factor` Authentication Method
+Be sure to include the following dependency in your overlay:
 
-```properties
-##
-# YubiKey 2fa authentication provider
-# https://upgrade.yubico.com/getapikey/
-#
-#yubikey.apiKey.id=
-#yubikey.apiKey.secret=
+```xml
+ <dependency>
+    <groupId>net.unicon</groupId>
+    <artifactId>cas-mfa-radius-web</artifactId>
+    <version>${project.version}</version>
+    <type>war</type>
+</dependency>
 ```
 
-### General MFA Properties
-The following **optional** settings need not exist in your `cas.properties` file, but are available should you need them:
-
-```properties
-##
-# Multifactor Authentication
-#
-# Define the attribute name whose value should be used
-# to greet the user on the additional login prompts
-#
-# screen.mfa.greeting.userAttribute=firstName
-
-##
-# The principal attribute name to determine MFA authn flow
-#
-# mfa.method.userAttribute=authn_method
-
-##
-# Configuration file to host supported authn methods
-#
-# mfa.authn.methods.config.location=file:/etc/cas/authn-methods.conf
-
-##
-# Default authentication method to use for relying parties and
-# services, if the service definition is unable to define the attribute
-# (if the default service registry is used for instance),
-# or if one authentication method should be forced globally on all.
-#
-# mfa.default.authn.method=
-```
+### Properties & Settings
+Review the following [properties file][properties] which hosts all MFA settings. There are some general settings related to the overall behavior of the module
+as well as certain module-specific settings which are required for the integration to work (DuoSecurity, etc). Review each section, compare with your own
+copy of the properties file and add changes as needed.
 
 ### MFA Messages
 This module uses a set of customized messages that is presented in the MFA UI. These are [kept here][messages] under the heading ` Multifactor Authentication Messages`. You should add the set to your own language bundle.  
@@ -132,3 +92,4 @@ Copy the [authn-methods.conf][authenticationMethods] file over to `/etc/cas` dir
 [messages]: https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M6/cas-mfa-overlay/src/main/webapp/WEB-INF/classes/messages_en.properties
 [overlay]: https://github.com/Unicon/cas-mfa/tree/cas-mfa-1.0.0-M6/cas-mfa-overlay
 [overlayPom]: https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M6/cas-mfa-overlay/pom.xml
+[properties]: https://github.com/Unicon/cas-mfa/blob/cas-mfa-1.0.0-M6/cas-mfa-overlay/etc/cas.properties
