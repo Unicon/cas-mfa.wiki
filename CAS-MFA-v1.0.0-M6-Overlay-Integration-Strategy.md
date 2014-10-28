@@ -64,13 +64,25 @@ Be sure to include the following dependency in your overlay:
 </dependency>
 ```
 
-#### `radius-two-factor` Authentication Method
+#### `radius-two-factor` Authentication Method (experimental)
 Be sure to include the following dependency in your overlay:
 
 ```xml
  <dependency>
     <groupId>net.unicon</groupId>
     <artifactId>cas-mfa-radius-web</artifactId>
+    <version>${project.version}</version>
+    <type>war</type>
+</dependency>
+```
+
+#### `toopher-two-factor` Authentication Method (experimental)
+Be sure to include the following dependency in your overlay:
+
+```xml
+ <dependency>
+    <groupId>net.unicon</groupId>
+    <artifactId>cas-mfa-toopher-web</artifactId>
     <version>${project.version}</version>
     <type>war</type>
 </dependency>
