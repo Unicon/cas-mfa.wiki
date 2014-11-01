@@ -64,6 +64,18 @@ Be sure to include the following dependency in your overlay:
 </dependency>
 ```
 
+#### `authy-two-factor` Authentication Method (experimental)
+Be sure to include the following dependency in your overlay:
+
+```xml
+ <dependency>
+    <groupId>net.unicon</groupId>
+    <artifactId>cas-mfa-authy-web</artifactId>
+    <version>${project.version}</version>
+    <type>war</type>
+</dependency>
+```
+
 #### `radius-two-factor` Authentication Method (experimental)
 Be sure to include the following dependency in your overlay:
 
