@@ -91,7 +91,10 @@ Services that wish to declare their authentication method, must do so inside the
 ```
 Note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime. Also note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime.
 
-The above example will requires all users of the specified service to require "strong_two_factor". It is also possible to optionally require the MFA method for a subset of users that have a matching role. 
+The above example will requires all users of the specified service to require "strong_two_factor". 
+
+#### MFA method by arbitrary attribute(s) matching roles
+It is also possible to optionally require the MFA method for a subset of users that have a matching role. 
 
 ```json
 {
