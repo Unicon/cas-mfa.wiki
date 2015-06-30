@@ -140,14 +140,14 @@ The above configuration looks for a specific MFA method in the user's attributes
      c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"
      p:authenticationMethodTranslator-ref="regexAttributeAuthnMethodTranslator"/>
 
-    <bean id="regexAttributeAuthnMethodTranslator"
-          class="net.unicon.cas.mfa.authentication.RegexAuthenticationMethodTranslator"
-          c:translationMap-ref="regexMap" />
+<bean id="regexAttributeAuthnMethodTranslator"
+     class="net.unicon.cas.mfa.authentication.RegexAuthenticationMethodTranslator"
+     c:translationMap-ref="regexMap" />
 
-    <util:map id="regexMap" map-class="java.util.LinkedHashMap">
-        <entry key="CN=StrongTwoFactor,OU=People,DC=example,DC=org" value="strong-two-factor" />
-        <entry key="CN=DuoTwoFactor,OU=People,DC=example,DC=org" value="duo-two-factor" />
-    </util:map>
+<util:map id="regexMap" map-class="java.util.LinkedHashMap">
+     <entry key="CN=StrongTwoFactor,OU=People,DC=example,DC=org" value="strong-two-factor" />
+     <entry key="CN=DuoTwoFactor,OU=People,DC=example,DC=org" value="duo-two-factor" />
+</util:map>
 ```
 
 This example looks for two expressions, in this case group names, and returns the appropriate value when a pattern is matched. A common scenario for this would require `mfa.method.userAttribute` being set to 'memberOf' in the `cas.properties` file.
