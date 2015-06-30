@@ -91,6 +91,32 @@ Services that wish to declare their authentication method, must do so inside the
 ```
 Note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime. Also note that recognized authentication methods must be explicitly declared; CAS will present appropriate errors when unknown authentication methods are requested at runtime.
 
+The above example will requires all users of the specified service to require "strong_two_factor". It is also possible to optionally require the MFA method for a subset of users that have a matching role. 
+
+```json
+{
+    "services":[
+        {
+            "id":1,
+            "serviceId":"^(https?|imaps?)://.*",
+            "name":"HTTP/HTTPS service",
+            "description":"Test HTTP/HTTPS services",
+            "extraAttributes": {
+                "authn_method": "strong_two_factor",
+                "mfa_role": {
+                    "mfa_attribute_name": "memberOf",
+                    "mfa_attribute_pattern": "CN=StudentsOfConcern,OU=People,DC=example,DC=org"
+                }
+            }
+        }		
+    ]
+}
+```
+
+By adding the `mfa_role` extra-attribute, CAS Server admins can specify a CAS user attribute to examine. If the (regex) pattern (`mfa_attribute_pattern`) is found in the specified (`mfa_attribute_name`) user attribute collection, then CAS-MFA will enforce the specified `authn_method`, otherwise the user is permitted without the MFA challenge.
+
+Note that when using `mfa_role`, both the `mfa_attribute_name` and `mfa_attribute_pattern` are required.
+
 ### Authentication Methods via Principal Attributes
 CAS may aso initiate the sequence for a desired authentication method based on a configured pricipal attribute. Upon successful authentication, the principal attributes that are constructed by CAS will be queried for the given attribute. Its value will route the login flow to execute the appropriate authentication level.
 
