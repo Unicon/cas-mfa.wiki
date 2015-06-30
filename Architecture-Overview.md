@@ -130,7 +130,29 @@ CAS may aso initiate the sequence for a desired authentication method based on a
 
 Note that the attribute name is configurable via the property `mfa.method.userAttribute`. Note that depending on where principal attributes come from, such as DB or Ldap, you may need to extend your schema to include support for the attribute that conveys the requirement for MFA. 
 
-## Honoring alternative authentication requirements in the login experience
+The above configuration looks for a specific MFA method in the user's attributes. There is also support for specifying regex expressions that when a match of the value of the speficied attribute occurs, an mfa method is returned. This is implemented by updating the above bean:
+
+```xml
+<bean id="principalAttributeMfaRequestResolver"              
+     class="net.unicon.cas.mfa.authentication.principal.PrincipalAttributeMultiFactorAuthenticationRequestResolver"
+     c:mfaMethodAttributeName="${mfa.method.userAttribute:authn_method}"
+     c:mfaServiceFactory-ref="mfaServiceFactory"
+     c:mfaRankingConfig-ref="supportedAuthenticationMethodsConfig"
+     p:authenticationMethodTranslator-ref="regexAttributeAuthnMethodTranslator"/>
+
+    <bean id="regexAttributeAuthnMethodTranslator"
+          class="net.unicon.cas.mfa.authentication.RegexAuthenticationMethodTranslator"
+          c:translationMap-ref="regexMap" />
+
+    <util:map id="regexMap" map-class="java.util.LinkedHashMap">
+        <entry key="CN=StrongTwoFactor,OU=People,DC=example,DC=org" value="strong-two-factor" />
+        <entry key="CN=DuoTwoFactor,OU=People,DC=example,DC=org" value="duo-two-factor" />
+    </util:map>
+```
+
+This example looks for two expressions, in this case group names, and returns the appropriate value when a pattern is matched. A common scenario for this would require `mfa.method.userAttribute` being set to 'memberOf' in the `cas.properties` file.
+
+## Honoring alternative authentication requirements in the login experience:
 
 ### mfaTicketGrantingTicketExistsCheck login flow state
 
