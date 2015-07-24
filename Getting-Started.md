@@ -30,21 +30,21 @@ This project is currently structured as three sub-projects:
 
 * `cas-mfa-java:` Java classes and interfaces that build to a .jar
 * `cas-mfa-web:` Web components (JSPs, Spring Web Flow configuration, etc.) that build to a .war. These Web components can depend on the `cas-mfa-java.jar`
-* `webapp-overlay-example:` An example of how a CAS adopter would compose a local good-practices maven overlay configuration to build a localized CAS server incorporating the features in this project.
+* `cas-mfa-overlay:` An example of how a CAS adopter would compose a local good-practices maven overlay configuration to build a localized CAS server incorporating the features in this project.
 
 ## Build
 
 This project is currently configured to integrate with CAS server `v3.5.2`.
 
 ###Maven Build
-From the command line at the project root directory, run `mvn clean package`. The final produced `cas.war` file will be available at `webapp-overlay-example/target/cas.war` which you can then drop into server environment's `webapps` directory. 
+From the command line at the project root directory, run `mvn clean package`. The final produced `cas.war` file will be available at `cas-mfa-overlay/target/cas.war` which you can then drop into server environment's `webapps` directory. 
 
 ####Post-build Tasks
 With the maven build, simple deployment of the WAR file is not enough. You will need to manually prepare the deployment environment as such:
 
 * Always ensure that all previously deployed instances of the WAR file and exploded directories are cleaned and deleted.
 * Preferably, delete all previously generated log files to start afresh after every deployment. This will ease troubleshooting, should you run into any errors. 
-* Create the `etc/cas` directory if one already does not exists and copy the contents of `webapp-overlay-example/etc` directory over to the new location. This includes a number of `.properties` and `.conf` file required by the CAS overlay. 
+* Create the `etc/cas` directory if one already does not exists and copy the contents of `cas-mfa-overlay/etc` directory over to the new location. This includes a number of `.properties` and `.conf` file required by the CAS overlay. 
 
 ###ANT Build
 Modify the `build.xml` ANT build with the following changes:
