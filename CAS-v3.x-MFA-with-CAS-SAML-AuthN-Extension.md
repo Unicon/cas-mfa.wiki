@@ -1,1 +1,0 @@
-CAS SAML AuthN Extension: https://github.com/UniconLabs/cas-saml-auth
