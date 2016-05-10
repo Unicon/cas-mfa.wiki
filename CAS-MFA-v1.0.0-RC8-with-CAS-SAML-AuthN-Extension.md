@@ -18,22 +18,25 @@ Added `http://www.springframework.org/schema/mvc/spring-mvc.xsd`
 Into the `xsi:schemaLocation` and also added this at the top `xmlns:mvc="http://www.springframework.org/schema/mvc"`
 
 Added 
+
 ```
 <mvc:annotation-driven/> 
-<bean class="org.jasig.cas.web.flow.LoginFlowResumingController"/>```
+<bean class="org.jasig.cas.web.flow.LoginFlowResumingController"/>
+```
 
 After 
 
-```
+```xml
 <context:component-scan base-package="org.springframework.security.saml"/>
 ```
+
 The rest is getting it to work with the mfa-duo-two-factor. We had to extract the saml.xml from the plugin into the normal login-webflow since I had trouble hooking mfa into the plugin.
 
 We used a requestParameter to indicate  whether to use the saml or not. This is also who the request is from, also the idpCode.
 
 We changed idpAuthnFinished to
 
-```
+```xml
 <transition on="idpAuthnFinished" to="bindAgain">
     <evaluate expression="samlCredentialAdaptingAction.wrapSamlCredentialAndPlaceInFlowScope(flowRequestContext, flowScope.credentialType)"/>
 </transition>
